@@ -35,7 +35,7 @@ git push -u origin main
 #### **Basic Settings:**
 - **Project Name**: `rentwear-marketplace` (or your preferred name)
 - **Framework Preset**: **Create React App** (Vercel should detect this automatically)
-- **Root Directory**: `client` (IMPORTANT - this points to your React app)
+- **Root Directory**: `frontend` (IMPORTANT - this points to your React app)
 - **Build Command**: `npm run build` (should be auto-detected)
 - **Output Directory**: `build` (should be auto-detected)
 - **Install Command**: `npm install` (should be auto-detected)
@@ -68,7 +68,7 @@ After deployment, Vercel will give you:
 
 ### Issue 1: Build Fails
 **Solution**: Check the build logs in Vercel dashboard
-- Make sure all dependencies are in `client/package.json`
+- Make sure all dependencies are in `frontend/package.json`
 - Check for any TypeScript errors
 - Verify environment variables are correct
 
@@ -186,12 +186,12 @@ Download the Vercel mobile app to:
 
 ### Before Deployment
 - [ ] Code pushed to GitHub
-- [ ] `client/package.json` has all dependencies
+- [ ] `frontend/package.json` has all dependencies
 - [ ] Build works locally (`npm run build`)
 - [ ] Environment variables identified
 
 ### During Deployment
-- [ ] Root directory set to `client`
+- [ ] Root directory set to `frontend`
 - [ ] Framework preset: Create React App
 - [ ] `REACT_APP_API_URL` environment variable set
 - [ ] Build completes successfully

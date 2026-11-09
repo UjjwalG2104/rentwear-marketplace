@@ -1,17 +1,18 @@
 import React, { useState } from 'react';
 import { useQuery } from 'react-query';
 import { Link } from 'react-router-dom';
-import { 
-  Search, 
-  Grid, 
-  List, 
-  Star, 
-  Heart, 
+import {
+  Search,
+  Grid,
+  List,
+  Star,
+  Heart,
   MapPin,
   SlidersHorizontal
 } from 'lucide-react';
 import axios from 'axios';
 import LoadingSpinner from '../../components/UI/LoadingSpinner';
+import WishlistButton from '../../components/UI/WishlistButton';
 
 const ClothingList = () => {
   const [viewMode, setViewMode] = useState('grid');
@@ -38,7 +39,7 @@ const ClothingList = () => {
     ['clothing', filters, page],
     async () => {
       const params = new URLSearchParams();
-      
+
       if (filters.category) params.append('category', filters.category);
       if (filters.size) params.append('size', filters.size);
       if (filters.color) params.append('color', filters.color);
@@ -47,7 +48,7 @@ const ClothingList = () => {
       if (filters.condition) params.append('condition', filters.condition);
       if (filters.sortBy) params.append('sortBy', filters.sortBy);
       if (filters.sortOrder) params.append('sortOrder', filters.sortOrder);
-      
+
       params.append('page', page);
       params.append('limit', '12');
 
@@ -109,11 +110,10 @@ const ClothingList = () => {
               <button
                 key={category}
                 onClick={() => handleFilterChange('category', filters.category === category ? '' : category)}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors duration-200 ${
-                  filters.category === category
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors duration-200 ${filters.category === category
                     ? 'bg-primary-600 text-white'
                     : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-                }`}
+                  }`}
               >
                 {category}
               </button>
@@ -250,12 +250,13 @@ const ClothingList = () => {
                           </Link>
                           <div className="absolute top-2 left-2">
                             <span className="badge badge-primary">
-                            ₹{item.dailyPrice}/day
+                              ₹{item.dailyPrice}/day
                             </span>
                           </div>
-                          <button className="absolute top-2 right-2 p-2 bg-white rounded-full shadow-md hover:bg-red-50 transition-colors duration-200">
-                            <Heart className="w-4 h-4 text-gray-600 hover:text-red-600" />
-                          </button>
+                          <WishlistButton
+                            clothingId={item._id}
+                            className="absolute top-2 right-2 p-2 bg-white rounded-full shadow-md hover:bg-red-50 transition-colors duration-200"
+                          />
                         </div>
 
                         <div className="p-4">
@@ -329,7 +330,7 @@ const ClothingList = () => {
                                 ₹{item.dailyPrice}/day
                               </span>
                             </div>
-                            
+
                             <div className="flex items-center justify-between mt-4">
                               <div className="flex items-center space-x-4">
                                 <div className="flex items-center space-x-1">
@@ -343,9 +344,10 @@ const ClothingList = () => {
                                 </span>
                               </div>
                               <div className="flex items-center space-x-2">
-                                <button className="p-2 hover:bg-red-50 rounded-full transition-colors duration-200">
-                                  <Heart className="w-4 h-4 text-gray-600 hover:text-red-600" />
-                                </button>
+                                <WishlistButton
+                                  clothingId={item._id}
+                                  className="p-2 hover:bg-red-50 rounded-full transition-colors duration-200"
+                                />
                                 <Link
                                   to={`/clothing/${item._id}`}
                                   className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors duration-200"
@@ -372,16 +374,15 @@ const ClothingList = () => {
                       >
                         Previous
                       </button>
-                      
+
                       {[...Array(pagination.totalPages)].map((_, index) => (
                         <button
                           key={index + 1}
                           onClick={() => setPage(index + 1)}
-                          className={`px-3 py-2 border rounded-lg ${
-                            page === index + 1
+                          className={`px-3 py-2 border rounded-lg ${page === index + 1
                               ? 'bg-primary-600 text-white border-primary-600'
                               : 'border-gray-300 hover:bg-gray-50'
-                          }`}
+                            }`}
                         >
                           {index + 1}
                         </button>

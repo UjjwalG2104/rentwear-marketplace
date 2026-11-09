@@ -4,6 +4,17 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 require('dotenv').config();
+
+// Validate critical environment variables
+if (!process.env.JWT_SECRET) {
+  if (process.env.NODE_ENV === 'production') {
+    console.error('FATAL: JWT_SECRET environment variable is missing.');
+    process.exit(1);
+  } else {
+    console.warn('WARNING: JWT_SECRET is not set. Using insecure default for development.');
+  }
+}
+
 const connectDB = require('./config/database');
 
 // Connect to database
@@ -29,6 +40,17 @@ const limiter = rateLimit({
   validate: { trustProxy: false } // suppress trustProxy warning
 });
 app.use('/api/', limiter);
+
+// Strict rate limiting for auth endpoints (10 attempts per 15 minutes)
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  skipSuccessfulRequests: true,
+  message: { message: 'Too many authentication attempts, please try again in 15 minutes' },
+  validate: { trustProxy: false }
+});
+app.post('/api/auth/login', authLimiter);
+app.post('/api/auth/register', authLimiter);
 
 // Trust reverse proxy (needed on Render)
 if (process.env.NODE_ENV === 'production') {

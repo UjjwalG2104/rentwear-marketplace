@@ -60,7 +60,8 @@ router.post('/register', [
         email: user.email,
         phone: user.phone,
         profilePicture: user.profilePicture,
-        isVerified: user.isVerified
+        isVerified: user.isVerified,
+        role: user.role
       }
     });
   } catch (error) {

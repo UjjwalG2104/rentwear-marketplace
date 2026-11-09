@@ -21,27 +21,14 @@ const Footer = () => {
     company: [
       { name: 'About Us', href: '/about' },
       { name: 'Contact', href: '/contact' },
-      { name: 'Careers', href: '#' },
-      { name: 'Press', href: '#' },
     ],
     support: [
-      { name: 'Help Center', href: '#' },
-      { name: 'Safety Center', href: '#' },
-      { name: 'Community Guidelines', href: '#' },
-      { name: 'Terms of Service', href: '#' },
-      { name: 'Privacy Policy', href: '#' },
+      { name: 'Terms of Service', href: '/terms' },
+      { name: 'Privacy Policy', href: '/privacy' },
     ],
-    renters: [
-      { name: 'How it Works', href: '#' },
+    explore: [
       { name: 'Browse Items', href: '/clothing' },
-      { name: 'Rental Insurance', href: '#' },
-      { name: 'Return Policy', href: '#' },
-    ],
-    owners: [
       { name: 'List Your Items', href: '/create-listing' },
-      { name: 'Owner Protection', href: '#' },
-      { name: 'Pricing', href: '#' },
-      { name: 'Success Stories', href: '#' },
     ],
   };
 
@@ -56,7 +43,7 @@ const Footer = () => {
     <footer className="bg-gray-900 text-white">
       {/* Main Footer Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Brand Section */}
           <div className="lg:col-span-2">
             <div className="flex items-center space-x-2 mb-4">
@@ -137,11 +124,11 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Renters Links */}
+          {/* Explore Links */}
           <div>
-            <h3 className="text-lg font-semibold mb-4">For Renters</h3>
+            <h3 className="text-lg font-semibold mb-4">Explore</h3>
             <ul className="space-y-2">
-              {footerLinks.renters.map(({ name, href }) => (
+              {footerLinks.explore.map(({ name, href }) => (
                 <li key={name}>
                   <Link
                     to={href}
@@ -216,9 +203,6 @@ const Footer = () => {
               </Link>
               <Link to="/privacy" className="text-gray-400 hover:text-primary-400 text-sm transition-colors duration-200">
                 Privacy Policy
-              </Link>
-              <Link to="/cookies" className="text-gray-400 hover:text-primary-400 text-sm transition-colors duration-200">
-                Cookie Policy
               </Link>
             </div>
           </div>

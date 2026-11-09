@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import axios from 'axios';
 import LoadingSpinner from '../components/UI/LoadingSpinner';
+import WishlistButton from '../components/UI/WishlistButton';
 
 const Search = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -337,9 +338,10 @@ const Search = () => {
                             ₹{item.dailyPrice}/day
                           </span>
                         </div>
-                        <button className="absolute top-2 right-2 p-2 bg-white rounded-full shadow-md hover:bg-red-50 transition-colors duration-200">
-                          <Heart className="w-4 h-4 text-gray-600 hover:text-red-600" />
-                        </button>
+                        <WishlistButton
+                          clothingId={item._id}
+                          className="absolute top-2 right-2 p-2 bg-white rounded-full shadow-md hover:bg-red-50 transition-colors duration-200"
+                        />
                       </div>
 
                       <div className="p-4">

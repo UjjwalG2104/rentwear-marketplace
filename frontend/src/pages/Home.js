@@ -1,23 +1,27 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from 'react-query';
 import { 
   Search, 
   TrendingUp, 
-  Users, 
   ShoppingBag, 
   Star,
   ArrowRight,
   Calendar,
   MapPin,
   Heart,
-  Shield
+  Shield,
+  Sparkles,
+  RefreshCw,
+  CheckCircle2
 } from 'lucide-react';
 import axios from 'axios';
+import WishlistButton from '../components/UI/WishlistButton';
 
 const Home = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredItems, setFeaturedItems] = useState([]);
+  const navigate = useNavigate();
 
   // Fetch featured clothing items
   const { data: clothingData, isLoading } = useQuery(
@@ -40,24 +44,24 @@ const Home = () => {
   const handleSearch = (e) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      window.location.href = `/search?q=${encodeURIComponent(searchQuery)}`;
+      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
     }
   };
 
   const categories = [
-    { name: 'Dresses', icon: '👗', count: '2.5k', color: 'bg-pink-100 text-pink-600' },
-    { name: 'Suits', icon: '🤵', count: '1.8k', color: 'bg-blue-100 text-blue-600' },
-    { name: 'Casual', icon: '👕', count: '3.2k', color: 'bg-green-100 text-green-600' },
-    { name: 'Accessories', icon: '👜', count: '1.5k', color: 'bg-purple-100 text-purple-600' },
-    { name: 'Shoes', icon: '👠', count: '2.1k', color: 'bg-yellow-100 text-yellow-600' },
-    { name: 'Outerwear', icon: '🧥', count: '1.3k', color: 'bg-red-100 text-red-600' },
+    { name: 'Dresses', icon: '👗', color: 'bg-pink-100 text-pink-600' },
+    { name: 'Suits', icon: '🤵', color: 'bg-blue-100 text-blue-600' },
+    { name: 'Casual', icon: '👕', color: 'bg-green-100 text-green-600' },
+    { name: 'Accessories', icon: '👜', color: 'bg-purple-100 text-purple-600' },
+    { name: 'Shoes', icon: '👠', color: 'bg-yellow-100 text-yellow-600' },
+    { name: 'Outerwear', icon: '🧥', color: 'bg-red-100 text-red-600' },
   ];
 
-  const stats = [
-    { icon: Users, label: 'Active Users', value: '50K+', color: 'text-blue-600' },
-    { icon: ShoppingBag, label: 'Items Listed', value: '100K+', color: 'text-green-600' },
-    { icon: Star, label: 'Happy Customers', value: '98%', color: 'text-yellow-600' },
-    { icon: Shield, label: 'Insured Rentals', value: '100%', color: 'text-purple-600' },
+  const valuePropositions = [
+    { icon: Sparkles, title: 'Affordable Luxury', desc: 'Designer styles at a fraction of retail' },
+    { icon: RefreshCw, title: 'Sustainable Fashion', desc: 'Reduce waste with circular wardrobes' },
+    { icon: ShoppingBag, title: 'Wide Variety', desc: 'Verified outfits for every occasion' },
+    { icon: Calendar, title: 'Easy Booking', desc: 'Flexible durations with doorstep delivery' },
   ];
 
   const features = [
@@ -124,13 +128,13 @@ const Home = () => {
               </div>
             </form>
 
-            {/* Quick Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-              {stats.map(({ icon: Icon, label, value, color }) => (
-                <div key={label} className="text-center">
-                  <Icon className={`w-8 h-8 mx-auto mb-2 ${color}`} />
-                  <div className="text-2xl font-bold">{value}</div>
-                  <div className="text-sm text-primary-200">{label}</div>
+            {/* Value Propositions */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto">
+              {valuePropositions.map(({ icon: Icon, title, desc }) => (
+                <div key={title} className="bg-white/10 backdrop-blur-md rounded-xl p-5 text-center border border-white/15 hover:bg-white/15 transition-all">
+                  <Icon className="w-8 h-8 mx-auto mb-3 text-primary-200" />
+                  <div className="font-semibold text-white text-base mb-1">{title}</div>
+                  <div className="text-xs text-primary-100 leading-relaxed">{desc}</div>
                 </div>
               ))}
             </div>
@@ -151,15 +155,14 @@ const Home = () => {
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            {categories.map(({ name, icon, count, color }) => (
+            {categories.map(({ name, icon, color }) => (
               <Link
                 key={name}
                 to={`/search?category=${name.toLowerCase()}`}
                 className={`p-6 rounded-xl ${color} hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 text-center group`}
               >
                 <div className="text-4xl mb-3">{icon}</div>
-                <h3 className="font-semibold text-lg mb-1">{name}</h3>
-                <p className="text-sm opacity-75">{count} items</p>
+                <h3 className="font-semibold text-lg">{name}</h3>
               </Link>
             ))}
           </div>
@@ -243,9 +246,10 @@ const Home = () => {
                       </span>
                     </div>
                     <div className="absolute top-4 right-4">
-                      <button className="p-2 bg-white rounded-full shadow-md hover:bg-gray-100 transition-colors duration-200">
-                        <Heart className="w-4 h-4 text-gray-600" />
-                      </button>
+                      <WishlistButton
+                        clothingId={item._id}
+                        className="p-2 bg-white rounded-full shadow-md hover:bg-gray-100 transition-colors duration-200"
+                      />
                     </div>
                   </div>
                   <h3 className="text-lg font-semibold text-gray-900 mb-2 group-hover:text-primary-600 transition-colors duration-200">

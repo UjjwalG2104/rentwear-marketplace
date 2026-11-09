@@ -59,10 +59,11 @@ export const AuthProvider = ({ children }) => {
       const response = await axios.post('/api/auth/login', { email, password });
       
       const { token, user } = response.data;
+      const userWithRole = { ...user, role: user?.role || 'user' };
       
       localStorage.setItem('token', token);
       axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-      setUser(user);
+      setUser(userWithRole);
       
       toast.success('Login successful!');
       return { success: true };
@@ -81,10 +82,11 @@ export const AuthProvider = ({ children }) => {
       const response = await axios.post('/api/auth/register', userData);
       
       const { token, user } = response.data;
+      const userWithRole = { ...user, role: user?.role || 'user' };
       
       localStorage.setItem('token', token);
       axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-      setUser(user);
+      setUser(userWithRole);
       
       toast.success('Registration successful!');
       return { success: true };

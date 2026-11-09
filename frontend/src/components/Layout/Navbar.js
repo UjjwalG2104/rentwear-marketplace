@@ -12,13 +12,14 @@ import {
   Home,
   Package,
   Heart,
-  TrendingUp
+  TrendingUp,
+  Calendar
 } from 'lucide-react';
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const { isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -51,8 +52,9 @@ const Navbar = () => {
     { path: '/profile', label: 'Profile', icon: User },
     { path: '/my-rentals', label: 'My Rentals', icon: Package },
     { path: '/my-listings', label: 'My Listings', icon: ShoppingBag },
+    { path: '/rental-requests', label: 'Rental Requests', icon: Calendar },
     { path: '/wishlist', label: 'Wishlist', icon: Heart },
-    { path: '/dashboard', label: 'Dashboard', icon: TrendingUp },
+    ...(user?.role === 'admin' ? [{ path: '/dashboard', label: 'Dashboard', icon: TrendingUp }] : []),
     { path: '/create-listing', label: 'List Item', icon: PlusCircle },
   ];
 

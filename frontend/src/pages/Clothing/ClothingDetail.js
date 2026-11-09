@@ -12,6 +12,7 @@ import {
 import LoadingSpinner from '../../components/UI/LoadingSpinner';
 import PaymentModal from '../../components/UI/PaymentModal';
 import PaymentSuccess from '../../components/UI/PaymentSuccess';
+import WishlistButton from '../../components/UI/WishlistButton';
 
 const ClothingDetail = () => {
   const { id } = useParams();
@@ -202,9 +203,11 @@ const ClothingDetail = () => {
                     <span className="text-sm text-gray-500 capitalize">{item.category}</span>
                   </div>
                 </div>
-                <button className="p-2 border border-gray-200 rounded-full hover:bg-red-50 hover:border-red-200 transition-colors">
-                  <Heart className="w-5 h-5 text-gray-400 hover:text-red-500" />
-                </button>
+                <WishlistButton
+                  clothingId={item._id || id}
+                  className="p-2 border border-gray-200 rounded-full hover:bg-red-50 hover:border-red-200 transition-colors"
+                  iconClassName="w-5 h-5"
+                />
               </div>
 
               <p className="text-gray-600 leading-relaxed mb-6">{item.description}</p>

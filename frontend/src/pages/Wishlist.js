@@ -29,6 +29,7 @@ const Wishlist = () => {
       onSuccess: () => {
         toast.success('Item removed from wishlist');
         queryClient.invalidateQueries('wishlist');
+        queryClient.invalidateQueries('wishlist-ids');
       },
       onError: (error) => {
         toast.error(error.response?.data?.message || 'Failed to remove item');
