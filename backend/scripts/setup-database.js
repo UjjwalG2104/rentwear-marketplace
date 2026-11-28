@@ -7,6 +7,7 @@ require('../models/Clothing');
 require('../models/Rental');
 require('../models/Review');
 require('../models/Wishlist');
+require('../models/Notification');
 
 const setupDatabase = async () => {
   try {
@@ -17,20 +18,6 @@ const setupDatabase = async () => {
 
     // Create collections and indexes
     console.log('Setting up database collections and indexes...');
-
-    // Drop existing collections (for fresh setup)
-    const collections = ['users', 'clothings', 'rentals', 'reviews', 'wishlists'];
-    
-    for (const collectionName of collections) {
-      try {
-        await mongoose.connection.db.collection(collectionName).drop();
-        console.log(`Dropped collection: ${collectionName}`);
-      } catch (error) {
-        if (error.code !== 26) { // Namespace not found error
-          console.log(`Collection ${collectionName} does not exist or already dropped`);
-        }
-      }
-    }
 
     // Create indexes
     await createIndexes();
@@ -54,11 +41,11 @@ const createIndexes = async () => {
     console.log('Creating database indexes...');
     const models = mongoose.modelNames();
     for (const modelName of models) {
-      await mongoose.model(modelName).syncIndexes();
+      await mongoose.model(modelName).createIndexes();
     }
     console.log('Database indexes synced successfully');
   } catch (error) {
-    console.error('Error creating indexes:', error.message);
+    throw error;
   }
 };
 

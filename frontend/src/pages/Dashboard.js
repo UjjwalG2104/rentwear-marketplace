@@ -4,11 +4,8 @@ import { Link } from 'react-router-dom';
 import { 
   Users, 
   ShoppingBag, 
-  TrendingUp, 
   DollarSign,
   Calendar,
-  Star,
-  Eye,
   Package,
   Clock,
   CheckCircle,
@@ -212,7 +209,7 @@ const Dashboard = () => {
                         {rental.clothing.title}
                       </p>
                       <p className="text-sm text-gray-500">
-                        {rental.renter.firstName} → {rental.owner.firstName}
+                        {rental.renter?.firstName} → {rental.owner?.firstName}
                       </p>
                     </div>
                     <div className="text-right">

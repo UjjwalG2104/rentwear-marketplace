@@ -114,6 +114,7 @@ const WishlistButton = ({ clothingId, className = '', iconClassName = 'w-4 h-4' 
     <button
       type="button"
       onClick={handleClick}
+      disabled={mutation.isLoading}
       aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
       className={className}
     >

@@ -1,3 +1,5 @@
+const { saveRentalStatus, transitions } = require('../utils/saveRentalStatus');
+const escapeSearch = require('../utils/search');
 const express = require('express');
 const User = require('../models/User');
 const Clothing = require('../models/Clothing');
@@ -6,6 +8,7 @@ const Review = require('../models/Review');
 const { auth, adminAuth } = require('../middleware/auth');
 
 const router = express.Router();
+require('../middleware/validateIds')(router);
 
 // Apply admin authentication to all routes
 router.use(auth, adminAuth);
@@ -91,9 +94,9 @@ router.get('/users', async (req, res) => {
     const query = {};
     if (search) {
       query.$or = [
-        { firstName: { $regex: search, $options: 'i' } },
-        { lastName: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } }
+        { firstName: { $regex: escapeSearch(search), $options: 'i' } },
+        { lastName: { $regex: escapeSearch(search), $options: 'i' } },
+        { email: { $regex: escapeSearch(search), $options: 'i' } }
       ];
     }
     if (role) {
@@ -155,6 +158,9 @@ router.put('/users/:userId/role', async (req, res) => {
 // Delete user
 router.delete('/users/:userId', async (req, res) => {
   try {
+    if (req.params.userId === req.userId || await Rental.exists({ $or: [{ renter: req.params.userId }, { owner: req.params.userId }] })) {
+      return res.status(409).json({ message: 'Cannot delete yourself or a user with rental history' });
+    }
     const user = await User.findByIdAndDelete(req.params.userId);
     
     if (!user) {
@@ -243,6 +249,9 @@ router.put('/clothing/:clothingId/status', async (req, res) => {
 // Delete clothing item
 router.delete('/clothing/:clothingId', async (req, res) => {
   try {
+    if (await Rental.exists({ clothing: req.params.clothingId })) {
+      return res.status(409).json({ message: 'This listing has rental history. Mark it unavailable instead.' });
+    }
     const clothing = await Clothing.findByIdAndDelete(req.params.clothingId);
     
     if (!clothing) {
@@ -270,10 +279,15 @@ router.get('/rentals', async (req, res) => {
 
     const query = {};
     if (search) {
+      const pattern = new RegExp(escapeSearch(search), 'i');
+      const [items, users] = await Promise.all([
+        Clothing.find({ title: pattern }).select('_id'),
+        User.find({ $or: [{ firstName: pattern }, { lastName: pattern }] }).select('_id')
+      ]);
       query.$or = [
-        { 'clothing.title': { $regex: search, $options: 'i' } },
-        { 'renter.firstName': { $regex: search, $options: 'i' } },
-        { 'owner.firstName': { $regex: search, $options: 'i' } }
+        { clothing: { $in: items.map(item => item._id) } },
+        { renter: { $in: users.map(user => user._id) } },
+        { owner: { $in: users.map(user => user._id) } }
       ];
     }
     if (status) {
@@ -310,22 +324,22 @@ router.put('/rentals/:rentalId/status', async (req, res) => {
   try {
     const { status } = req.body;
 
-    if (!['pending', 'confirmed', 'active', 'completed', 'cancelled', 'disputed'].includes(status)) {
+    if (!['confirmed', 'active', 'returned', 'completed', 'cancelled', 'disputed'].includes(status)) {
       return res.status(400).json({ message: 'Invalid status' });
     }
 
-    const rental = await Rental.findByIdAndUpdate(
-      req.params.rentalId,
-      { status },
-      { new: true, runValidators: true }
-    )
-      .populate('clothing', 'title')
-      .populate('renter', 'firstName lastName email')
-      .populate('owner', 'firstName lastName email');
-
-    if (!rental) {
-      return res.status(404).json({ message: 'Rental not found' });
-    }
+    const rental = await Rental.findById(req.params.rentalId);
+    if (!rental) return res.status(404).json({ message: 'Rental not found' });
+    const allowed = rental.status === 'disputed' ? ['returned', 'cancelled'] : transitions[rental.status];
+    if (!allowed?.includes(status)) return res.status(400).json({ message: 'Invalid rental status transition' });
+    if (status === 'completed') return res.status(400).json({ message: 'The owner must complete the return inspection' });
+    rental.status = status;
+    await saveRentalStatus(rental);
+    await rental.populate([
+      { path: 'clothing', select: 'title' },
+      { path: 'renter', select: 'firstName lastName email' },
+      { path: 'owner', select: 'firstName lastName email' }
+    ]);
 
     res.json({
       message: 'Rental status updated successfully',
@@ -333,6 +347,7 @@ router.put('/rentals/:rentalId/status', async (req, res) => {
     });
   } catch (error) {
     console.error('Update rental status error:', error);
+    if (error.status === 409 || error.name === 'VersionError') return res.status(409).json({ message: 'Booking conflict. Refresh and try again.' });
     res.status(500).json({ message: 'Server error' });
   }
 });

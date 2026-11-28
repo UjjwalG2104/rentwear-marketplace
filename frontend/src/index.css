@@ -137,3 +137,102 @@ body {
 .badge-danger {
   @apply bg-red-100 text-red-800;
 }
+
+
+/* ── react-datepicker overrides for RentWear ── */
+.rentwear-datepicker-wrapper .react-datepicker {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  width: 100%;
+}
+
+.rentwear-datepicker-wrapper .react-datepicker__month-container {
+  width: 100%;
+}
+
+.rentwear-datepicker-wrapper .react-datepicker__header {
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+  border-radius: 0.75rem 0.75rem 0 0;
+  padding-top: 0.75rem;
+}
+
+.rentwear-datepicker-wrapper .react-datepicker__current-month {
+  font-weight: 600;
+  color: #111827;
+  font-size: 0.875rem;
+}
+
+.rentwear-datepicker-wrapper .react-datepicker__day-names {
+  margin-top: 0.5rem;
+}
+
+.rentwear-datepicker-wrapper .react-datepicker__day-name {
+  color: #6b7280;
+  font-weight: 500;
+  font-size: 0.75rem;
+  width: 2.25rem;
+  line-height: 2.25rem;
+}
+
+.rentwear-datepicker-wrapper .react-datepicker__day {
+  width: 2.25rem;
+  line-height: 2.25rem;
+  border-radius: 0.5rem;
+  font-size: 0.8rem;
+  color: #374151;
+  transition: all 0.15s;
+}
+
+.rentwear-datepicker-wrapper .react-datepicker__day:hover {
+  background: #ede9fe;
+  border-radius: 0.5rem;
+}
+
+.rentwear-datepicker-wrapper .react-datepicker__day--selected,
+.rentwear-datepicker-wrapper .react-datepicker__day--range-start,
+.rentwear-datepicker-wrapper .react-datepicker__day--range-end {
+  background: #7c3aed !important;
+  color: #fff !important;
+  border-radius: 0.5rem;
+  font-weight: 600;
+}
+
+.rentwear-datepicker-wrapper .react-datepicker__day--in-range,
+.rentwear-datepicker-wrapper .react-datepicker__day--in-selecting-range {
+  background: #ede9fe !important;
+  color: #5b21b6 !important;
+  border-radius: 0;
+}
+
+.rentwear-datepicker-wrapper .react-datepicker__day--in-range.react-datepicker__day--range-start,
+.rentwear-datepicker-wrapper .react-datepicker__day--in-range.react-datepicker__day--range-end {
+  border-radius: 0.5rem;
+}
+
+.rentwear-datepicker-wrapper .react-datepicker__day--disabled,
+.rentwear-datepicker-wrapper .react-datepicker__day--excluded {
+  color: #d1d5db !important;
+  background: #f9fafb !important;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.rentwear-datepicker-wrapper .react-datepicker__day--today {
+  font-weight: 700;
+  border: 2px solid #7c3aed;
+}
+
+.rentwear-datepicker-wrapper .react-datepicker__navigation {
+  top: 0.75rem;
+}
+
+.rentwear-datepicker-wrapper .react-datepicker__navigation-icon::before {
+  border-color: #6b7280;
+}
+
+.rentwear-datepicker-wrapper .react-datepicker__navigation:hover .react-datepicker__navigation-icon::before {
+  border-color: #7c3aed;
+}

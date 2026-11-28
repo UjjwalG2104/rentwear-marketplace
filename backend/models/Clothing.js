@@ -102,6 +102,16 @@ const clothingSchema = new mongoose.Schema({
       min: 1
     }
   },
+  bookingReservations: {
+    type: [{
+      _id: false,
+      rental: { type: mongoose.Schema.Types.ObjectId, required: true },
+      startDate: { type: Date, required: true },
+      endDate: { type: Date, required: true }
+    }],
+    default: [],
+    select: false
+  },
   views: {
     type: Number,
     default: 0

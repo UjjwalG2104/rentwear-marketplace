@@ -133,8 +133,8 @@ export default function PaymentModal({ isOpen, onClose, onSuccess, item, totalPr
               <Lock className="w-4 h-4 text-white" />
             </div>
             <div>
-              <h2 className="font-bold text-gray-900 text-base leading-tight">Secure Checkout</h2>
-              <p className="text-xs text-gray-400">256-bit SSL encrypted</p>
+              <h2 className="font-bold text-gray-900 text-base leading-tight">Rental Request</h2>
+              <p className="text-xs text-gray-400">Pay when you receive your outfit</p>
             </div>
           </div>
           <button onClick={onClose} className="p-2 rounded-full hover:bg-gray-100 transition-colors">
@@ -165,7 +165,7 @@ export default function PaymentModal({ isOpen, onClose, onSuccess, item, totalPr
         <div className="px-6 mt-5">
           <p className="text-sm font-semibold text-gray-700 mb-3">Select Payment Method</p>
           <div className="space-y-2">
-            {METHODS.map(({ id, label, Icon, desc }) => (
+            {METHODS.filter(m => m.id === 'cod').map(({ id, label, Icon, desc }) => (
               <button
                 key={id}
                 onClick={() => setMethod(id)}

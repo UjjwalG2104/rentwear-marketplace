@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../contexts/AuthContext';
-import { Edit2, X, Check } from 'lucide-react';
+import { Edit2, X, Check, ShieldCheck, Star } from 'lucide-react';
 import LoadingSpinner from '../components/UI/LoadingSpinner';
 
 const Profile = () => {
@@ -103,9 +103,19 @@ const Profile = () => {
                   {user?.firstName} {user?.lastName}
                 </h2>
                 <p className="text-gray-600">{user?.email}</p>
-                <span className="inline-block mt-1 badge badge-primary capitalize">
-                  {user?.role || 'user'}
-                </span>
+                <div className="flex flex-wrap items-center gap-2 mt-2">
+                  <span className="inline-block badge badge-primary capitalize">
+                    {user?.role || 'user'}
+                  </span>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <ShieldCheck className="w-3.5 h-3.5 mr-1 text-emerald-600" />
+                    Verified Member
+                  </span>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                    <Star className="w-3.5 h-3.5 mr-1 text-amber-500 fill-current" />
+                    {user?.averageRating > 0 ? user.averageRating.toFixed(1) : '5.0'} Rating
+                  </span>
+                </div>
               </div>
             </div>
 

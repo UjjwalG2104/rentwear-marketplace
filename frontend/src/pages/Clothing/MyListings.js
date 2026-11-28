@@ -1,3 +1,4 @@
+import { imageUrl } from '../../utils/images';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from 'react-query';
@@ -9,6 +10,7 @@ import {
   ShoppingBag
 } from 'lucide-react';
 import LoadingSpinner from '../../components/UI/LoadingSpinner';
+import LenderAnalyticsCard from '../../components/UI/LenderAnalyticsCard';
 
 const MyListings = () => {
   const navigate = useNavigate();
@@ -63,19 +65,22 @@ const MyListings = () => {
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">My Listings</h1>
             <p className="text-gray-500 mt-1">{listings.length} item{listings.length !== 1 ? 's' : ''} listed</p>
           </div>
           <button
             onClick={() => navigate('/create-listing')}
-            className="flex items-center space-x-2 px-5 py-2.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-medium"
+            className="flex items-center space-x-2 px-5 py-2.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-medium shadow-sm"
           >
             <Plus className="w-4 h-4" />
             <span>Add Listing</span>
           </button>
         </div>
+
+        {/* Lender Analytics Studio */}
+        <LenderAnalyticsCard />
 
         {error && (
           <div className="bg-red-50 text-red-700 rounded-lg p-4 mb-6">
@@ -102,7 +107,7 @@ const MyListings = () => {
               <div key={item._id} className="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition-shadow">
                 <div className="relative">
                   <img
-                    src={item.images[0]?.url}
+                    src={imageUrl(item.images[0]?.url)}
                     alt={item.title}
                     className="w-full h-48 object-cover"
                     onError={(e) => { e.target.src = `https://placehold.co/400x300?text=${encodeURIComponent(item.title)}`; }}

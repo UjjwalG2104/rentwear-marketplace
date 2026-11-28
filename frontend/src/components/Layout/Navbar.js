@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import NotificationBell from '../UI/NotificationBell';
 import { 
   Menu, 
   X, 
@@ -94,6 +95,7 @@ const Navbar = () => {
 
             {isAuthenticated && (
               <div className="flex items-center space-x-4 ml-4 pl-4 border-l border-gray-200">
+                <NotificationBell />
                 {userLinks.map(({ path, label, icon: Icon }) => (
                   <Link
                     key={path}
@@ -137,7 +139,8 @@ const Navbar = () => {
           </div>
 
           {/* Mobile menu button */}
-          <div className="md:hidden">
+          <div className="md:hidden flex items-center space-x-2">
+            {isAuthenticated && <NotificationBell />}
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="p-2 rounded-md text-gray-700 hover:text-primary-600 hover:bg-primary-50 transition-colors duration-200"

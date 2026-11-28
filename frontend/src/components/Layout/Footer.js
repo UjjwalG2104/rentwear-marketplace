@@ -1,12 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Facebook, 
-  Twitter, 
-  Instagram, 
-  Linkedin, 
-  Mail, 
-  Phone, 
+import {
+  Facebook,
+  Twitter,
+  Instagram,
+  Linkedin,
+  Mail,
+  Phone,
   MapPin,
   ShoppingBag,
   Heart,
@@ -51,10 +51,10 @@ const Footer = () => {
               <span className="text-2xl font-bold">RentWear</span>
             </div>
             <p className="text-gray-300 mb-6 max-w-md">
-              The premier marketplace for renting high-quality clothing. 
+              The premier marketplace for renting high-quality clothing.
               Sustainable fashion made accessible to everyone.
             </p>
-            
+
             {/* Features */}
             <div className="grid grid-cols-2 gap-4 mb-6">
               <div className="flex items-center space-x-2">
@@ -149,45 +149,27 @@ const Footer = () => {
               <Mail className="w-5 h-5 text-primary-400" />
               <div>
                 <p className="text-sm text-gray-400">Email</p>
-                <p className="text-gray-300">support@rentwear.com</p>
+                <p className="text-gray-300">garudujjwal@gmail.com</p>
               </div>
             </div>
             <div className="flex items-center space-x-3">
               <Phone className="w-5 h-5 text-primary-400" />
               <div>
                 <p className="text-sm text-gray-400">Phone</p>
-                <p className="text-gray-300">1-800-RENT-WEAR</p>
+                <p className="text-gray-300">9766499137</p>
               </div>
             </div>
             <div className="flex items-center space-x-3">
               <MapPin className="w-5 h-5 text-primary-400" />
               <div>
                 <p className="text-sm text-gray-400">Address</p>
-                <p className="text-gray-300">123 Fashion Ave, NY 10001</p>
+                <p className="text-gray-300">MIT ADT UNIVERSITY, LONI KALBHOR 412201</p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Newsletter */}
-        <div className="mt-8 pt-8 border-t border-gray-800">
-          <div className="max-w-md mx-auto text-center">
-            <h3 className="text-lg font-semibold mb-2">Stay Updated</h3>
-            <p className="text-gray-300 mb-4">
-              Subscribe to our newsletter for exclusive deals and fashion tips
-            </p>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <input
-                type="email"
-                placeholder="Enter your email"
-                className="flex-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-primary-400 text-white"
-              />
-              <button className="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors duration-200">
-                Subscribe
-              </button>
-            </div>
-          </div>
-        </div>
+
       </div>
 
       {/* Bottom Footer */}

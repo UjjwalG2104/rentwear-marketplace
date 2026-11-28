@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "mongodb": "^7.9.0"
+  },
+  "name": "rentwear-marketplace",
+  "private": true,
+  "scripts": {
+    "install-deps": "npm --prefix backend ci && npm --prefix frontend ci",
+    "server": "npm --prefix backend run dev",
+    "client": "npm --prefix frontend start",
+    "build": "npm --prefix frontend run build",
+    "start": "npm --prefix backend start",
+    "test": "npm --prefix backend test"
+  }
+}

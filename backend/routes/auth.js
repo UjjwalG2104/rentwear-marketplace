@@ -5,6 +5,7 @@ const User = require('../models/User');
 const { auth } = require('../middleware/auth');
 
 const router = express.Router();
+require('../middleware/validateIds')(router);
 
 // Generate JWT token
 const generateToken = (userId) => {
@@ -138,7 +139,8 @@ router.get('/me', auth, async (req, res) => {
         isVerified: user.isVerified,
         role: user.role,
         averageRating: user.averageRating,
-        totalReviews: user.totalReviews
+        totalReviews: user.totalReviews,
+        createdAt: user.createdAt
       }
     });
   } catch (error) {

@@ -1,9 +1,9 @@
+import { imageUrl } from '../utils/images';
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from 'react-query';
 import { 
   Search, 
-  TrendingUp, 
   ShoppingBag, 
   Star,
   ArrowRight,
@@ -13,8 +13,7 @@ import {
   Shield,
   Sparkles,
   RefreshCw,
-  CheckCircle2
-} from 'lucide-react';
+  } from 'lucide-react';
 import axios from 'axios';
 import WishlistButton from '../components/UI/WishlistButton';
 
@@ -236,7 +235,7 @@ const Home = () => {
                 >
                   <div className="relative overflow-hidden rounded-lg mb-4">
                     <img
-                      src={item.images[0]?.url || '/placeholder-clothing.jpg'}
+                      src={imageUrl(item.images[0]?.url || '/placeholder-clothing.jpg')}
                       alt={item.title}
                       className="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-300"
                     />
