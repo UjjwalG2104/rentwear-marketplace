@@ -2,9 +2,11 @@ const express = require('express');
 const { body, validationResult } = require('express-validator');
 const Review = require('../models/Review');
 const Rental = require('../models/Rental');
+const Notification = require('../models/Notification');
 const { auth } = require('../middleware/auth');
 
 const router = express.Router();
+require('../middleware/validateIds')(router);
 
 // Create review
 router.post('/', auth, [
@@ -70,6 +72,17 @@ router.post('/', auth, [
     });
 
     await review.save();
+
+    // Notify reviewee about new review
+    await Notification.notify({
+      recipient: reviewee,
+      sender: req.userId,
+      type: 'review_received',
+      title: 'New Review Received! ⭐',
+      message: `You received a ${rating}-star review for "${rentalDetails.clothing?.title || 'outfit'}": "${comment.slice(0, 80)}${comment.length > 80 ? '...' : ''}"`,
+      link: `/clothing/${rentalDetails.clothing?._id}`,
+      metadata: { reviewId: review._id, rating }
+    });
 
     const populatedReview = await Review.findById(review._id)
       .populate('clothing', 'title images')
@@ -275,6 +288,17 @@ router.post('/:id/response', auth, [
     };
 
     await review.save();
+
+    // Notify original reviewer that the owner responded
+    await Notification.notify({
+      recipient: review.reviewer,
+      sender: req.userId,
+      type: 'review_received',
+      title: 'Host Responded to Your Review',
+      message: `The host replied: "${text.slice(0, 80)}${text.length > 80 ? '...' : ''}"`,
+      link: `/clothing/${review.clothing}`,
+      metadata: { reviewId: review._id }
+    });
 
     const updatedReview = await Review.findById(review._id)
       .populate('clothing', 'title images')

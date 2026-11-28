@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import NotificationBell from '../UI/NotificationBell';
 import { 
   Menu, 
   X, 
@@ -12,13 +13,14 @@ import {
   Home,
   Package,
   Heart,
-  TrendingUp
+  TrendingUp,
+  Calendar
 } from 'lucide-react';
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const { isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -51,8 +53,9 @@ const Navbar = () => {
     { path: '/profile', label: 'Profile', icon: User },
     { path: '/my-rentals', label: 'My Rentals', icon: Package },
     { path: '/my-listings', label: 'My Listings', icon: ShoppingBag },
+    { path: '/rental-requests', label: 'Rental Requests', icon: Calendar },
     { path: '/wishlist', label: 'Wishlist', icon: Heart },
-    { path: '/dashboard', label: 'Dashboard', icon: TrendingUp },
+    ...(user?.role === 'admin' ? [{ path: '/dashboard', label: 'Dashboard', icon: TrendingUp }] : []),
     { path: '/create-listing', label: 'List Item', icon: PlusCircle },
   ];
 
@@ -92,6 +95,7 @@ const Navbar = () => {
 
             {isAuthenticated && (
               <div className="flex items-center space-x-4 ml-4 pl-4 border-l border-gray-200">
+                <NotificationBell />
                 {userLinks.map(({ path, label, icon: Icon }) => (
                   <Link
                     key={path}
@@ -135,7 +139,8 @@ const Navbar = () => {
           </div>
 
           {/* Mobile menu button */}
-          <div className="md:hidden">
+          <div className="md:hidden flex items-center space-x-2">
+            {isAuthenticated && <NotificationBell />}
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="p-2 rounded-md text-gray-700 hover:text-primary-600 hover:bg-primary-50 transition-colors duration-200"

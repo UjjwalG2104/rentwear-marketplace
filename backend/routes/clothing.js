@@ -1,9 +1,69 @@
+const escapeSearch = require('../utils/search');
 const express = require('express');
+const path = require('path');
+const fs = require('fs');
+const multer = require('multer');
 const { body, validationResult } = require('express-validator');
 const Clothing = require('../models/Clothing');
+const Rental = require('../models/Rental');
+const Wishlist = require('../models/Wishlist');
 const { auth } = require('../middleware/auth');
 
 const router = express.Router();
+require('../middleware/validateIds')(router);
+
+// Configure local storage for uploads
+const uploadDir = path.join(__dirname, '../uploads');
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, uploadDir);
+  },
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    const uniqueName = `clothing-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`;
+    cb(null, uniqueName);
+  }
+});
+
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+  fileFilter: (req, file, cb) => {
+    const ext = /^\.(jpe?g|png|webp|gif)$/.test(path.extname(file.originalname).toLowerCase());
+    const mime = /^image\/(jpeg|png|webp|gif)$/.test(file.mimetype);
+    if (ext && mime) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only image files (jpeg, jpg, png, webp) are allowed!'));
+    }
+  }
+});
+
+// Upload clothing image
+router.post('/upload', auth, (req, res) => {
+  upload.single('image')(req, res, (err) => {
+    if (err instanceof multer.MulterError) {
+      return res.status(400).json({ message: `Upload error: ${err.message}` });
+    } else if (err) {
+      return res.status(400).json({ message: err.message });
+    }
+
+    if (!req.file) {
+      return res.status(400).json({ message: 'No image file uploaded' });
+    }
+
+    const imageUrl = `/uploads/${req.file.filename}`;
+    res.json({
+      url: imageUrl,
+      publicId: req.file.filename,
+      message: 'Image uploaded successfully'
+    });
+  });
+});
 
 // Get all clothing items with filters and pagination
 router.get('/', async (req, res) => {
@@ -18,6 +78,8 @@ router.get('/', async (req, res) => {
       maxPrice,
       condition,
       search,
+      brand,
+      occasion,
       sortBy = 'createdAt',
       sortOrder = 'desc'
     } = req.query;
@@ -27,16 +89,41 @@ router.get('/', async (req, res) => {
 
     if (category) query.category = category;
     if (size) query.size = size;
-    if (color) query.color = new RegExp(color, 'i');
+    if (color) query.color = new RegExp(escapeSearch(color), 'i');
     if (condition) query.condition = condition;
+    if (brand) query.brand = new RegExp(escapeSearch(brand), 'i');
+    if (occasion) {
+      const occasionRegex = new RegExp(escapeSearch(occasion), 'i');
+      query.$or = query.$or || [];
+      query.$or.push(
+        { tags: occasionRegex },
+        { title: occasionRegex },
+        { description: occasionRegex }
+      );
+    }
+
     if (minPrice || maxPrice) {
       query.dailyPrice = {};
       if (minPrice) query.dailyPrice.$gte = parseFloat(minPrice);
       if (maxPrice) query.dailyPrice.$lte = parseFloat(maxPrice);
     }
 
-    if (search) {
-      query.$text = { $search: search };
+    if (search && search.trim()) {
+      const searchRegex = new RegExp(escapeSearch(search.trim()), 'i');
+      const searchOr = [
+        { title: searchRegex },
+        { description: searchRegex },
+        { brand: searchRegex },
+        { tags: searchRegex },
+        { category: searchRegex },
+        { color: searchRegex }
+      ];
+      if (query.$or) {
+        query.$and = [{ $or: query.$or }, { $or: searchOr }];
+        delete query.$or;
+      } else {
+        query.$or = searchOr;
+      }
     }
 
     // Sort options
@@ -46,7 +133,7 @@ router.get('/', async (req, res) => {
     const skip = (page - 1) * limit;
 
     const clothing = await Clothing.find(query)
-      .populate('owner', 'firstName lastName profilePicture averageRating')
+      .populate('owner', 'firstName lastName profilePicture averageRating totalReviews isVerified')
       .sort(sortOptions)
       .skip(skip)
       .limit(parseInt(limit));
@@ -72,7 +159,7 @@ router.get('/', async (req, res) => {
 router.get('/:id', async (req, res) => {
   try {
     const clothing = await Clothing.findById(req.params.id)
-      .populate('owner', 'firstName lastName profilePicture averageRating phone');
+      .populate('owner', 'firstName lastName profilePicture averageRating totalReviews isVerified phone');
 
     if (!clothing) {
       return res.status(404).json({ message: 'Clothing item not found' });
@@ -97,8 +184,16 @@ router.post('/', auth, [
   body('size').isIn(['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', 'custom']).withMessage('Invalid size'),
   body('color').trim().notEmpty().withMessage('Color is required'),
   body('condition').isIn(['excellent', 'good', 'fair', 'like-new']).withMessage('Invalid condition'),
-  body('dailyPrice').isNumeric().withMessage('Daily price must be a number'),
-  body('deposit').isNumeric().withMessage('Deposit must be a number'),
+  body('dailyPrice').isFloat({ min: 1 }).withMessage('Daily price must be at least 1'),
+  body('deposit').isFloat({ min: 0 }).withMessage('Deposit cannot be negative'),
+  body('weeklyPrice').optional().isFloat({ min: 1 }),
+  body('monthlyPrice').optional().isFloat({ min: 1 }),
+  body('imageUrls').isArray({ min: 1, max: 5 }),
+  body('imageUrls.*').isString().trim().notEmpty(),
+  body('tags').optional().isArray({ max: 30 }),
+  body('tags.*').optional().isString().isLength({ max: 50 }),
+  body('minDays').optional().isInt({ min: 1 }),
+  body('maxDays').optional().isInt({ min: 1 }).custom((value, { req }) => Number(value) >= Number(req.body.minDays || 1)).withMessage('Maximum days must be at least minimum days'),
 ], async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -175,10 +270,23 @@ router.put('/:id', auth, async (req, res) => {
       return res.status(403).json({ message: 'Not authorized to update this item' });
     }
 
-    const updateData = { ...req.body };
+    const updateData = {};
+    for (const field of ['title', 'description', 'category', 'size', 'color', 'brand', 'condition', 'dailyPrice', 'weeklyPrice', 'monthlyPrice', 'deposit', 'tags', 'isAvailable']) {
+      if (req.body[field] !== undefined) updateData[field] = req.body[field];
+    }
+    if (req.body.address !== undefined) updateData['location.address'] = req.body.address;
+    const minDays = Number(req.body.minDays ?? clothing.rentalPeriod.minDays);
+    const maxDays = Number(req.body.maxDays ?? clothing.rentalPeriod.maxDays);
+    if (!Number.isInteger(minDays) || !Number.isInteger(maxDays) || minDays < 1 || maxDays < minDays) {
+      return res.status(400).json({ message: 'Rental period must contain positive whole days, with maximum at least minimum' });
+    }
+    updateData.rentalPeriod = { minDays, maxDays };
 
     // Handle image URLs
-    if (req.body.imageUrls && req.body.imageUrls.length > 0) {
+    if (req.body.imageUrls !== undefined) {
+      if (!Array.isArray(req.body.imageUrls) || !req.body.imageUrls.length || req.body.imageUrls.length > 5 || req.body.imageUrls.some(url => typeof url !== 'string' || !url.trim())) {
+        return res.status(400).json({ message: 'Provide between one and five image URLs' });
+      }
       updateData.images = req.body.imageUrls.map(url => ({ url, publicId: url }));
     }
 
@@ -211,7 +319,11 @@ router.delete('/:id', auth, async (req, res) => {
       return res.status(403).json({ message: 'Not authorized to delete this item' });
     }
 
+    if (await Rental.exists({ clothing: req.params.id })) {
+      return res.status(409).json({ message: 'This listing has rental history. Mark it unavailable instead.' });
+    }
     await Clothing.findByIdAndDelete(req.params.id);
+    await Wishlist.deleteMany({ clothing: req.params.id });
 
     res.json({ message: 'Clothing item deleted successfully' });
   } catch (error) {

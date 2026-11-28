@@ -74,44 +74,16 @@ const reviewSchema = new mongoose.Schema({
 // Ensure one review per rental per reviewer
 reviewSchema.index({ rental: 1, reviewer: 1 }, { unique: true });
 
-// Update clothing and user ratings after review is saved
-reviewSchema.post('save', async function() {
-  try {
-    const Clothing = mongoose.model('Clothing');
-    const User = mongoose.model('User');
-    
-    // Update clothing rating
-    await Clothing.findByIdAndUpdate(this.clothing, { $inc: { totalReviews: 1 } });
-    const clothing = await Clothing.findById(this.clothing);
-    await clothing.updateRating();
-    
-    // Update user rating
-    await User.findByIdAndUpdate(this.reviewee, { $inc: { totalReviews: 1 } });
-    const user = await User.findById(this.reviewee);
-    await user.updateRating();
-  } catch (error) {
-    console.error('Error updating ratings:', error);
-  }
-});
-
-// Update ratings when review is removed
-reviewSchema.post('remove', async function() {
-  try {
-    const Clothing = mongoose.model('Clothing');
-    const User = mongoose.model('User');
-    
-    // Update clothing rating
-    await Clothing.findByIdAndUpdate(this.clothing, { $inc: { totalReviews: -1 } });
-    const clothing = await Clothing.findById(this.clothing);
-    await clothing.updateRating();
-    
-    // Update user rating
-    await User.findByIdAndUpdate(this.reviewee, { $inc: { totalReviews: -1 } });
-    const user = await User.findById(this.reviewee);
-    await user.updateRating();
-  } catch (error) {
-    console.error('Error updating ratings:', error);
-  }
-});
+// Recompute aggregates for document saves and query-based edits/deletes.
+async function refreshRatings(review) {
+  if (!review) return;
+  const clothing = await mongoose.model('Clothing').findById(review.clothing);
+  const user = await mongoose.model('User').findById(review.reviewee);
+  if (clothing) await clothing.updateRating();
+  if (user) await user.updateRating();
+}
+reviewSchema.post('save', refreshRatings);
+reviewSchema.post('findOneAndUpdate', refreshRatings);
+reviewSchema.post('findOneAndDelete', refreshRatings);
 
 module.exports = mongoose.model('Review', reviewSchema);

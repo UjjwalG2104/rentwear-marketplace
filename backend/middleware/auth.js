@@ -16,7 +16,7 @@ const auth = async (req, res, next) => {
       return res.status(401).json({ message: 'Invalid token. User not found.' });
     }
 
-    req.userId = user._id;
+    req.userId = user._id.toString();
     req.user = user;
     next();
   } catch (error) {

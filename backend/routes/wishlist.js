@@ -4,6 +4,7 @@ const Clothing = require('../models/Clothing');
 const { auth } = require('../middleware/auth');
 
 const router = express.Router();
+require('../middleware/validateIds')(router);
 
 // Add item to wishlist
 router.post('/', auth, async (req, res) => {

@@ -38,7 +38,7 @@ const syncIndexes = async () => {
 
     const models = mongoose.modelNames();
     for (const modelName of models) {
-      await mongoose.model(modelName).syncIndexes();
+      await mongoose.model(modelName).createIndexes();
     }
 
     console.log('Database indexes synced successfully');

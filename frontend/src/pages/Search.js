@@ -1,18 +1,16 @@
+import { imageUrl } from '../utils/images';
 import React, { useState, useEffect } from 'react';
 import { useQuery } from 'react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { 
   Search as SearchIcon, 
-  Filter, 
-  MapPin, 
   Star, 
-  Heart,
   SlidersHorizontal,
   X,
-  ChevronDown
-} from 'lucide-react';
+  } from 'lucide-react';
 import axios from 'axios';
 import LoadingSpinner from '../components/UI/LoadingSpinner';
+import WishlistButton from '../components/UI/WishlistButton';
 
 const Search = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -327,7 +325,7 @@ const Search = () => {
                       <div className="relative">
                         <Link to={`/clothing/${item._id}`}>
                           <img
-                            src={item.images[0]?.url || '/placeholder-clothing.jpg'}
+                            src={imageUrl(item.images[0]?.url || '/placeholder-clothing.jpg')}
                             alt={item.title}
                             className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
                           />
@@ -337,9 +335,10 @@ const Search = () => {
                             ₹{item.dailyPrice}/day
                           </span>
                         </div>
-                        <button className="absolute top-2 right-2 p-2 bg-white rounded-full shadow-md hover:bg-red-50 transition-colors duration-200">
-                          <Heart className="w-4 h-4 text-gray-600 hover:text-red-600" />
-                        </button>
+                        <WishlistButton
+                          clothingId={item._id}
+                          className="absolute top-2 right-2 p-2 bg-white rounded-full shadow-md hover:bg-red-50 transition-colors duration-200"
+                        />
                       </div>
 
                       <div className="p-4">
@@ -371,12 +370,12 @@ const Search = () => {
                         <div className="flex items-center justify-between">
                           <div className="flex items-center space-x-2">
                             <img
-                              src={item.owner.profilePicture || '/default-avatar.jpg'}
-                              alt={item.owner.firstName}
+                              src={imageUrl(item.owner?.profilePicture || '/default-avatar.jpg')}
+                              alt={item.owner?.firstName}
                               className="w-6 h-6 rounded-full"
                             />
                             <span className="text-sm text-gray-600">
-                              {item.owner.firstName}
+                              {item.owner?.firstName}
                             </span>
                           </div>
                           <div className="flex items-center space-x-1">

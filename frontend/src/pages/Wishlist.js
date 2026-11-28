@@ -1,3 +1,4 @@
+import { imageUrl } from '../utils/images';
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from 'react-query';
 import { Link } from 'react-router-dom';
@@ -29,6 +30,7 @@ const Wishlist = () => {
       onSuccess: () => {
         toast.success('Item removed from wishlist');
         queryClient.invalidateQueries('wishlist');
+        queryClient.invalidateQueries('wishlist-ids');
       },
       onError: (error) => {
         toast.error(error.response?.data?.message || 'Failed to remove item');
@@ -94,7 +96,7 @@ const Wishlist = () => {
         ) : (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {wishlistItems.map((item) => (
+              {wishlistItems.filter(item => item.clothing).map((item) => (
                 <div
                   key={item._id}
                   className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300"
@@ -102,7 +104,7 @@ const Wishlist = () => {
                   <div className="relative">
                     <Link to={`/clothing/${item.clothing._id}`}>
                       <img
-                        src={item.clothing.images[0]?.url || '/placeholder-clothing.jpg'}
+                        src={imageUrl(item.clothing.images[0]?.url || '/placeholder-clothing.jpg')}
                         alt={item.clothing.title}
                         className="w-full h-48 object-cover"
                       />
@@ -150,12 +152,12 @@ const Wishlist = () => {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2">
                         <img
-                          src={item.clothing.owner.profilePicture || '/default-avatar.jpg'}
-                          alt={item.clothing.owner.firstName}
+                          src={imageUrl(item.clothing.owner?.profilePicture || '/default-avatar.jpg')}
+                          alt={item.clothing.owner?.firstName}
                           className="w-6 h-6 rounded-full"
                         />
                         <span className="text-sm text-gray-600">
-                          {item.clothing.owner.firstName} {item.clothing.owner.lastName}
+                          {item.clothing.owner?.firstName} {item.clothing.owner?.lastName}
                         </span>
                       </div>
                       <div className="flex items-center space-x-1">
@@ -171,12 +173,12 @@ const Wishlist = () => {
                       >
                         View Details
                       </Link>
-                      <button
+                      <Link
+                        to={`/clothing/${item.clothing._id}`}
                         className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors duration-200"
-                        onClick={() => {/* Handle quick booking */}}
                       >
                         Book Now
-                      </button>
+                      </Link>
                     </div>
                   </div>
                 </div>

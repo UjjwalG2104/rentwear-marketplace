@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { useQueryClient } from 'react-query';
 
 // Set up axios defaults
 axios.defaults.baseURL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
@@ -17,6 +18,7 @@ export const useAuth = () => {
 };
 
 export const AuthProvider = ({ children }) => {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -39,8 +41,10 @@ export const AuthProvider = ({ children }) => {
             setUser(response.data.user);
           } catch (error) {
             console.error('Auth check failed:', error);
-            localStorage.removeItem('token');
-            delete axios.defaults.headers.common['Authorization'];
+            if (error.response?.status === 401) {
+              localStorage.removeItem('token');
+              delete axios.defaults.headers.common['Authorization'];
+            }
           }
         }
       } catch (error) {
@@ -55,14 +59,14 @@ export const AuthProvider = ({ children }) => {
 
   const login = useCallback(async (email, password) => {
     try {
-      setLoading(true);
       const response = await axios.post('/api/auth/login', { email, password });
       
       const { token, user } = response.data;
+      const userWithRole = { ...user, role: user?.role || 'user' };
       
       localStorage.setItem('token', token);
       axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-      setUser(user);
+      setUser(userWithRole);
       
       toast.success('Login successful!');
       return { success: true };
@@ -70,21 +74,19 @@ export const AuthProvider = ({ children }) => {
       const message = error.response?.data?.message || 'Login failed';
       toast.error(message);
       return { success: false, error: message };
-    } finally {
-      setLoading(false);
     }
   }, []);
 
   const register = useCallback(async (userData) => {
     try {
-      setLoading(true);
       const response = await axios.post('/api/auth/register', userData);
       
       const { token, user } = response.data;
+      const userWithRole = { ...user, role: user?.role || 'user' };
       
       localStorage.setItem('token', token);
       axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-      setUser(user);
+      setUser(userWithRole);
       
       toast.success('Registration successful!');
       return { success: true };
@@ -92,8 +94,6 @@ export const AuthProvider = ({ children }) => {
       const message = error.response?.data?.message || 'Registration failed';
       toast.error(message);
       return { success: false, error: message };
-    } finally {
-      setLoading(false);
     }
   }, []);
 
@@ -101,12 +101,12 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('token');
     delete axios.defaults.headers.common['Authorization'];
     setUser(null);
+    queryClient.clear();
     toast.success('Logged out successfully');
-  }, []);
+  }, [queryClient]);
 
   const updateProfile = useCallback(async (userData) => {
     try {
-      setLoading(true);
       const response = await axios.put('/api/auth/profile', userData);
       
       setUser(response.data.user);
@@ -116,8 +116,6 @@ export const AuthProvider = ({ children }) => {
       const message = error.response?.data?.message || 'Profile update failed';
       toast.error(message);
       return { success: false, error: message };
-    } finally {
-      setLoading(false);
     }
   }, []);
 

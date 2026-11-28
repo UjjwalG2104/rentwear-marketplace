@@ -227,11 +227,11 @@ const Register = () => {
             />
             <label htmlFor="agree-terms" className="ml-2 block text-sm text-gray-900">
               I agree to the{' '}
-              <a href="#" className="text-primary-600 hover:text-primary-500">
+              <a href="/terms" className="text-primary-600 hover:text-primary-500">
                 Terms and Conditions
               </a>{' '}
               and{' '}
-              <a href="#" className="text-primary-600 hover:text-primary-500">
+              <a href="/privacy" className="text-primary-600 hover:text-primary-500">
                 Privacy Policy
               </a>
             </label>

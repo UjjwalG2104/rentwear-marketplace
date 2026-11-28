@@ -36,13 +36,25 @@ const rentalSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['pending', 'confirmed', 'active', 'completed', 'cancelled', 'disputed'],
+    enum: ['pending', 'confirmed', 'active', 'returned', 'completed', 'cancelled', 'disputed'],
     default: 'pending'
   },
   paymentStatus: {
     type: String,
     enum: ['pending', 'paid', 'refunded', 'partial_refund'],
     default: 'pending'
+  },
+  hasDamageProtection: {
+    type: Boolean,
+    default: false
+  },
+  hasDryCleaning: {
+    type: Boolean,
+    default: false
+  },
+  refundAmount: {
+    type: Number,
+    default: 0
   },
   paymentMethod: {
     type: String,
@@ -85,34 +97,42 @@ const rentalSchema = new mongoose.Schema({
     min: 0
   }
 }, {
-  timestamps: true
+  timestamps: true,
+  optimisticConcurrency: true
 });
 
 // Validation for dates
 rentalSchema.pre('save', function(next) {
-  if (this.startDate >= this.endDate) {
-    return next(new Error('End date must be after start date'));
+  // Ensure start date is not after end date (same day is allowed for 1-day rentals)
+  if (this.startDate > this.endDate) {
+    return next(new Error('End date must be on or after start date'));
   }
   next();
 });
 
-// Calculate total price based on rental duration
+// Inclusive day count helper: Mar 10 to Mar 12 = 3 days
+function getInclusiveDays(start, end) {
+  const msPerDay = 1000 * 60 * 60 * 24;
+  return Math.round((new Date(end).setUTCHours(0,0,0,0) - new Date(start).setUTCHours(0,0,0,0)) / msPerDay) + 1;
+}
+
+// Calculate total price based on rental duration (inclusive of start and end dates)
 rentalSchema.methods.calculateTotalPrice = function(dailyPrice, weeklyPrice, monthlyPrice) {
-  const days = Math.ceil((this.endDate - this.startDate) / (1000 * 60 * 60 * 24));
+  const days = getInclusiveDays(this.startDate, this.endDate);
   let price = 0;
-  
-  if (days >= 30) {
+
+  if (days >= 30 && monthlyPrice) {
     const months = Math.floor(days / 30);
     const remainingDays = days % 30;
     price = (months * monthlyPrice) + (remainingDays * dailyPrice);
-  } else if (days >= 7) {
+  } else if (days >= 7 && weeklyPrice) {
     const weeks = Math.floor(days / 7);
     const remainingDays = days % 7;
     price = (weeks * weeklyPrice) + (remainingDays * dailyPrice);
   } else {
     price = days * dailyPrice;
   }
-  
+
   this.totalPrice = price;
   return price;
 };
@@ -121,7 +141,7 @@ rentalSchema.methods.calculateTotalPrice = function(dailyPrice, weeklyPrice, mon
 rentalSchema.statics.checkAvailability = async function(clothingId, startDate, endDate, excludeRentalId = null) {
   const query = {
     clothing: clothingId,
-    status: { $in: ['confirmed', 'active'] },
+    status: { $in: ['confirmed', 'active', 'disputed'] },
     $or: [
       {
         startDate: { $lte: startDate },
@@ -137,13 +157,30 @@ rentalSchema.statics.checkAvailability = async function(clothingId, startDate, e
       }
     ]
   };
-  
+
   if (excludeRentalId) {
     query._id = { $ne: excludeRentalId };
   }
-  
+
   const overlappingRentals = await this.find(query);
   return overlappingRentals.length === 0;
 };
 
-module.exports = mongoose.model('Rental', rentalSchema);
+// Get booked date ranges that haven't ended yet
+rentalSchema.statics.getBookedDates = async function(clothingId) {
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  const rentals = await this.find({
+    clothing: clothingId,
+    status: { $in: ['confirmed', 'active', 'disputed'] },
+    endDate: { $gte: today }
+  }).select('startDate endDate -_id').lean();
+  return rentals;
+};
+
+const Rental = mongoose.model('Rental', rentalSchema);
+
+// Export the model and the inclusive day helper for use in routes
+Rental.getInclusiveDays = getInclusiveDays;
+
+module.exports = Rental;

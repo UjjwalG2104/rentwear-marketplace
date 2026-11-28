@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle, ShoppingBag, Calendar, CreditCard, Truck, Smartphone, Building2, Wallet, Download, ArrowRight } from 'lucide-react';
+import { ShoppingBag, Calendar, CreditCard, Truck, Smartphone, Building2, Wallet, ArrowRight } from 'lucide-react';
 
 const METHOD_LABELS = {
   cod: { label: 'Cash on Delivery', Icon: Truck, color: '#f59e0b' },
@@ -10,13 +10,8 @@ const METHOD_LABELS = {
   wallet: { label: 'Wallet Payment', Icon: Wallet, color: '#f97316' },
 };
 
-function generateBookingId() {
-  return 'RW-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-}
-
-export default function PaymentSuccess({ isOpen, paymentMethod, item, totalPrice, deposit, rentalDays, onClose }) {
+export default function PaymentSuccess({ isOpen, paymentMethod, item, totalPrice, deposit, rentalDays, rental, onClose }) {
   const navigate = useNavigate();
-  const bookingRef = useRef(generateBookingId());
   const canvasRef = useRef(null);
 
   // Confetti
@@ -73,9 +68,9 @@ export default function PaymentSuccess({ isOpen, paymentMethod, item, totalPrice
   const info = METHOD_LABELS[paymentMethod] || METHOD_LABELS.cod;
   const MethodIcon = info.Icon;
   const grandTotal = (totalPrice + deposit).toFixed(2);
-  const startDate = new Date();
-  const endDate = new Date(); endDate.setDate(startDate.getDate() + rentalDays);
-  const fmt = d => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  const startDate = new Date(rental?.startDate);
+  const endDate = new Date(rental?.endDate);
+  const fmt = d => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" style={{ backdropFilter: 'blur(10px)', background: 'rgba(0,0,0,0.65)' }}>
@@ -116,11 +111,11 @@ export default function PaymentSuccess({ isOpen, paymentMethod, item, totalPrice
           </div>
 
           <h2 className="text-2xl font-extrabold text-gray-900 text-center" style={{ animation: 'fadeUp 0.4s 0.3s both' }}>
-            {paymentMethod === 'cod' ? 'Order Confirmed!' : 'Payment Successful!'}
+            {paymentMethod === 'cod' ? 'Request Submitted!' : 'Payment Successful!'}
           </h2>
           <p className="text-gray-500 text-sm text-center mt-1" style={{ animation: 'fadeUp 0.4s 0.4s both' }}>
             {paymentMethod === 'cod'
-              ? 'Your rental request is confirmed. Pay cash on delivery.'
+              ? 'Your request is awaiting owner confirmation. Payment is due on delivery.'
               : 'Your payment has been processed. Enjoy your rental!'}
           </p>
         </div>
@@ -130,11 +125,8 @@ export default function PaymentSuccess({ isOpen, paymentMethod, item, totalPrice
           <div className="rounded-xl border-2 border-dashed border-violet-200 bg-violet-50 px-4 py-3 flex justify-between items-center">
             <div>
               <p className="text-xs text-violet-400 uppercase font-semibold tracking-widest">Booking Reference</p>
-              <p className="text-violet-800 font-mono font-bold text-sm mt-0.5">{bookingRef.current}</p>
+              <p className="text-violet-800 font-mono font-bold text-sm mt-0.5">{rental?._id}</p>
             </div>
-            <button className="text-violet-400 hover:text-violet-600 transition-colors" title="Download receipt">
-              <Download className="w-4 h-4" />
-            </button>
           </div>
         </div>
 

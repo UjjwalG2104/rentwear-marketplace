@@ -1,9 +1,22 @@
 const express = require('express');
+const path = require('path');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 require('dotenv').config();
+
+// Validate critical environment variables
+if (!process.env.JWT_SECRET) {
+  if (process.env.NODE_ENV === 'production') {
+    console.error('FATAL: JWT_SECRET environment variable is missing.');
+    process.exit(1);
+  } else {
+    process.env.JWT_SECRET = require('crypto').randomBytes(48).toString('hex');
+    console.warn('JWT_SECRET is not set; development sessions will expire on restart.');
+  }
+}
+
 const connectDB = require('./config/database');
 
 // Connect to database
@@ -16,6 +29,7 @@ const rentalRoutes = require('./routes/rentals');
 const reviewRoutes = require('./routes/reviews');
 const wishlistRoutes = require('./routes/wishlist');
 const adminRoutes = require('./routes/admin');
+const notificationRoutes = require('./routes/notifications');
 
 const app = express();
 
@@ -29,6 +43,17 @@ const limiter = rateLimit({
   validate: { trustProxy: false } // suppress trustProxy warning
 });
 app.use('/api/', limiter);
+
+// Strict rate limiting for auth endpoints (10 attempts per 15 minutes)
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  skipSuccessfulRequests: true,
+  message: { message: 'Too many authentication attempts, please try again in 15 minutes' },
+  validate: { trustProxy: false }
+});
+app.post('/api/auth/login', authLimiter);
+app.post('/api/auth/register', authLimiter);
 
 // Trust reverse proxy (needed on Render)
 if (process.env.NODE_ENV === 'production') {
@@ -49,7 +74,7 @@ app.use(cors({
     // allow server-to-server requests (no origin) and all listed origins
     if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
     // In development, allow all localhost ports
-    if (process.env.NODE_ENV !== 'production' && /^https?:\/\/localhost/.test(origin)) return callback(null, true);
+    if (process.env.NODE_ENV !== 'production' && /^https?:\/\/localhost(?::\d+)?$/.test(origin)) return callback(null, true);
     return callback(new Error(`CORS: origin '${origin}' not allowed`));
   },
   credentials: true
@@ -58,6 +83,12 @@ app.use(cors({
 // Body parsing middleware
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// Static uploads folder
+app.use('/uploads', (req, res, next) => {
+  res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+  next();
+}, express.static(path.join(__dirname, 'uploads')));
 
 // Allow health checks even if DB is down
 app.get('/api/health', (req, res) => {
@@ -89,6 +120,7 @@ app.use('/api', (req, res, next) => {
 });
 
 // Routes
+app.use('/api', require('./middleware/validateQuery'));
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/clothing', clothingRoutes);
@@ -96,6 +128,7 @@ app.use('/api/rentals', rentalRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/wishlist', wishlistRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {
